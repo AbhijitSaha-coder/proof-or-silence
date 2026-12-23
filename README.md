@@ -1,4 +1,4 @@
-# AI Tutor — RAG Chatbot with Automatic Image Retrieval
+# Proof or Silence — RAG AI Tutor with Automatic Image Retrieval
 
 A local, free-to-run AI Tutor built with **Python, FastAPI, PyMuPDF, NumPy, and Ollama**. Upload a chapter PDF, ask questions in a web chat interface, and receive grounded explanations backed by retrieved text chunks **plus at most one matching diagram inline**.
 
