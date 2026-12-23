@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter Desk — Grounded AI Study Companion</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      /* Warm Editorial Paper Palette (deliberately non-generic, zero SaaS blue) */
+      --paper: #f6f2ea;
+      --sheet: #fdfbf7;
+      --sheet-alt: #efeae0;
+      --ink: #1a1917;
+      --ink-soft: #524e47;
+      --ink-faint: #847e73;
+      --rule: #dcd5c7;
+      --rule-strong: #c4bba8;
+      --accent: #145345;        /* deep chalkboard green-teal */
+      --accent-soft: #e2eeea;
+      --accent-line: #a7cbc0;
+      --ember: #b4532a;         /* terracotta highlight */
+      --ember-soft: #f8e8e1;
+      --ok: #145345;
+      --ok-bg: #e2eeea;
+      --warn: #9a3412;
+      --warn-bg: #ffedd5;
+      --err: #991b1b;
+      --err-bg: #fee2e2;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow: 0 1px 0 rgba(26, 25, 23, 0.04), 0 10px 28px rgba(26, 25, 23, 0.05);
+    }
+
+    html[data-theme="dark"] {
+      --paper: #141614;
+      --sheet: #1b1e1b;
+      --sheet-alt: #232723;
+      --ink: #ece8df;
+      --ink-soft: #b6b0a4;
+      --ink-faint: #7d786e;
+      --rule: #2e332e;
+      --rule-strong: #414841;
+      --accent: #5cb8a2;
+      --accent-soft: rgba(92, 184, 162, 0.14);
+      --accent-line: rgba(92, 184, 162, 0.36);
+      --ember: #e0865c;
+      --ember-soft: rgba(224, 134, 92, 0.14);
+      --ok: #5cb8a2;
+      --ok-bg: rgba(92, 184, 162, 0.14);
+      --warn: #f0a875;
+      --warn-bg: rgba(240, 168, 117, 0.14);
+      --err: #f87171;
+      --err-bg: rgba(248, 113, 113, 0.14);
+      --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      overflow: hidden;
+    }
+
+    /* Full-page layout */
+    .shell {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 100vh;
+    }
+
+    /* Top Editorial Masthead */
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.7rem 1.35rem;
+      background: var(--sheet);
+      border-bottom: 1.5px solid var(--ink);
+      flex-wrap: wrap;
+    }
+    .mast-left {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+    .wordmark {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      white-space: nowrap;
+    }
+    .wordmark .wm-main {
+      font-family: var(--serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .wordmark .wm-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ember);
+      font-weight: 600;
+    }
+    .divider-v {
+      width: 1px;
+      height: 22px;
+      background: var(--rule-strong);
+      flex-shrink: 0;
+    }
+    .chapter-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    .chapter-select-wrap label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+    }
+    #topicSelect {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--sheet-alt);
+      border: 1px solid var(--rule-strong);
+      border-radius: 6px;
+      padding: 0.3rem 0.55rem;
+      max-width: 240px;
+      cursor: pointer;
+    }
+
+    .mast-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .status-stamp {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 4px;
+      border: 1px solid var(--rule-strong);
+      color: var(--ink-soft);
+      background: var(--sheet-alt);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .status-stamp.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--accent-line); }
+    .status-stamp.warn { color: var(--warn); background: var(--warn-bg); border-color: var(--ember); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.38rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--rule-strong);
+      background: var(--sheet);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--ink); background: var(--sheet-alt); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn.ink {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fdfbf7;
+    }
+    html[data-theme="dark"] .btn.ink { color: #0e1412; }
+    .btn.ink:hover:not(:disabled) { opacity: 0.92; }
+
+    /* Split Study Stage */
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.92fr);
+      min-height: 0;
+    }
+
+    /* Left Sheet: Annotated Q&A Notebook */
+    .notebook {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid var(--rule-strong);
+    }
+    .upload-banner {
+      padding: 0.48rem 1.35rem;
+      font-size: 0.79rem;
+      color: var(--ink-soft);
+      background: var(--sheet-alt);
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .upload-banner.err { color: var(--err); background: var(--err-bg); }
+    .upload-banner .ub-mono { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-faint); }
+
+    .feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 1.75rem 2rem;
+      scroll-behavior: smooth;
+    }
+    .feed-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* Editorial Welcome Sheet */
+    .welcome {
+      padding: 2.25rem 0 1rem;
+      border-bottom: 1px dashed var(--rule-strong);
+    }
+    .welcome .kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ember);
+      margin-bottom: 0.5rem;
+    }
+    .welcome h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.65rem, 3vw, 2.15rem);
+      line-height: 1.18;
+      margin: 0 0 0.7rem;
+      letter-spacing: -0.02em;
+    }
+    .welcome p {
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      max-width: 56ch;
+      margin: 0 0 1.25rem;
+    }
+    .welcome-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.2rem;
+    }
+    .w-step {
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      padding: 0.75rem 0.85rem;
+    }
+    .w-step .num {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .w-step strong { display: block; font-size: 0.85rem; margin: 0.15rem 0; }
+    .w-step span { font-size: 0.77rem; color: var(--ink-soft); }
+
+    /* Q&A Entry (replaces generic chat bubbles!) */
+    .entry {
+      padding: 1.35rem 0;
+      border-bottom: 1px solid var(--rule);
+      animation: inkIn 0.22s ease-out;
+      cursor: pointer;
+    }
+    .entry:first-child { padding-top: 0.2rem; }
+    .entry.selected .q-heading { color: var(--accent); }
+    @keyframes inkIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .entry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .q-index {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ember);
+      letter-spacing: 0.06em;
+    }
+    .verdict {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.16rem 0.48rem;
+      border-radius: 4px;
+      border: 1px solid;
+    }
+    .verdict.grounded { color: var(--ok); background: var(--ok-bg); border-color: var(--accent-line); }
+    .verdict.refused { color: var(--warn); background: var(--warn-bg); border-color: var(--ember); }
+    .verdict.pending { color: var(--ink-faint); background: var(--sheet-alt); border-color: var(--rule-strong); }
+
+    .q-heading {
+      font-family: var(--serif);
+      font-size: 1.24rem;
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 0.65rem;
+      letter-spacing: -0.01em;
+    }
+    .a-body {
+      font-size: 0.95rem;
+      color: var(--ink);
+      white-space: pre-wrap;
+      border-left: 2.5px solid var(--accent-line);
+      padding-left: 0.95rem;
+      margin-left: 0.1rem;
+    }
+    .a-body.refused-body {
+      border-left-color: var(--ember);
+      color: var(--ink-soft);
+      font-style: italic;
+    }
+    .a-body.err-body {
+      border-left-color: var(--err);
+      color: var(--err);
+      background: var(--err-bg);
+      padding: 0.55rem 0.85rem;
+      border-radius: 4px;
+    }
+
+    .entry-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.7rem;
+      padding-left: 1.05rem;
+    }
+    .cite-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .cite-chip {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.18rem 0.48rem;
+      border-radius: 4px;
+      background: var(--sheet);
+      border: 1px solid var(--rule-strong);
+      color: var(--ink-soft);
+    }
+    .copy-link {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      background: transparent;
+      border: none;
+      color: var(--ink-faint);
+      cursor: pointer;
+      padding: 0.15rem 0.3rem;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .copy-link:hover { color: var(--accent); }
+
+    /* Loading Pulse */
+    .thinking-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--ink-faint);
+    }
+    .pulse-bar {
+      width: 48px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--rule);
+      overflow: hidden;
+      position: relative;
+    }
+    .pulse-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 40%;
+      background: var(--accent);
+      animation: slide 1s infinite ease-in-out;
+    }
+    @keyframes slide {
+      0% { left: -40%; }
+      100% { left: 100%; }
+    }
+
+    /* Bottom Question Desk */
+    .composer-dock {
+      background: var(--sheet);
+      border-top: 1px solid var(--rule-strong);
+      padding: 0.75rem 1.35rem 0.95rem;
+    }
+    .prompt-pills {
+      max-width: 720px;
+      margin: 0 auto 0.55rem;
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding-bottom: 0.15rem;
+    }
+    .pill {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.62rem;
+      border-radius: 999px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink-soft);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .pill:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .pill:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .prompt-box {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.6rem;
+      background: var(--paper);
+      border: 1.5px solid var(--rule-strong);
+      border-radius: 10px;
+      padding: 0.45rem 0.5rem 0.45rem 0.85rem;
+      transition: border-color 0.14s ease;
+    }
+    .prompt-box:focus-within { border-color: var(--accent); }
+    #q {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1rem;
+      resize: none;
+      max-height: 110px;
+      padding: 0.28rem 0;
+      outline: none;
+    }
+    #q::placeholder { color: var(--ink-faint); font-family: var(--sans); font-size: 0.9rem; }
+    .prompt-meta {
+      max-width: 720px;
+      margin: 0.3rem auto 0;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--ink-faint);
+    }
+
+    /* Right Stage: Live Evidence Companion Desk */
+    .desk {
+      background: var(--sheet-alt);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .desk-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--rule-strong);
+      background: var(--sheet);
+      flex-shrink: 0;
+    }
+    .desk-tab {
+      flex: 1;
+      padding: 0.68rem 0.8rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--ink-faint);
+      cursor: pointer;
+    }
+    .desk-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: var(--sheet-alt);
+    }
+    .desk-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.1rem 1.15rem 1.5rem;
+    }
+
+    .panel-card {
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 0.9rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
+    }
+    .pc-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+      margin-bottom: 0.55rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Active Figure Frame */
+    .fig-frame {
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: #ffffff;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .fig-frame img {
+      width: 100%;
+      max-height: 270px;
+      object-fit: contain;
+      display: block;
+      padding: 0.45rem;
+    }
+    .fig-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-top: 0.55rem;
+      line-height: 1.35;
+    }
+    .no-fig {
+      padding: 1.4rem 0.9rem;
+      text-align: center;
+      border: 1px dashed var(--rule-strong);
+      border-radius: 8px;
+      color: var(--ink-faint);
+      font-size: 0.82rem;
+    }
+
+    /* Similarity Meter */
+    .meter {
+      margin-top: 0.6rem;
+    }
+    .meter-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--sheet-alt);
+      border: 1px solid var(--rule);
+      position: relative;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .meter-fill.low { background: var(--ember); }
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--ink-faint);
+      margin-top: 0.25rem;
+    }
+
+    /* Evidence Chunk Cards */
+    .chunk-card {
+      border-top: 1px solid var(--rule);
+      padding-top: 0.65rem;
+      margin-top: 0.65rem;
+    }
+    .chunk-card:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .chunk-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .chunk-sec {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0.12rem 0 0.22rem;
+    }
+    .chunk-text {
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    /* Diagrams Grid inside Companion Desk */
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.7rem;
+    }
+    .diag-tile {
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: border-color 0.14s ease;
+    }
+    .diag-tile:hover { border-color: var(--accent); }
+    .diag-tile img {
+      width: 100%;
+      height: 112px;
+      object-fit: contain;
+      background: #fff;
+      padding: 0.35rem;
+      display: block;
+    }
+    .diag-tile .dt-cap {
+      padding: 0.4rem 0.5rem;
+      font-size: 0.72rem;
+      line-height: 1.3;
+      font-weight: 500;
+      border-top: 1px solid var(--rule);
+    }
+
+    /* Full-window Drag Overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(20, 83, 69, 0.9);
+      color: #fdfbf7;
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .drop-overlay.show { display: grid; }
+    .drop-overlay h2 { font-family: var(--serif); font-size: 2rem; margin: 0 0 0.4rem; }
+    .drop-overlay p { font-size: 1rem; opacity: 0.9; margin: 0; }
+
+    /* Lightbox */
+    dialog {
+      border: 1px solid var(--rule-strong);
+      border-radius: 12px;
+      background: var(--sheet);
+      color: var(--ink);
+      padding: 0;
+      max-width: min(860px, 94vw);
+      width: 100%;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.42);
+    }
+    dialog::backdrop {
+      background: rgba(20, 22, 20, 0.72);
+      backdrop-filter: blur(4px);
+    }
+    .dlg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1.1rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .dlg-head h3 { font-family: var(--serif); margin: 0; font-size: 1.05rem; }
+    .dlg-body { padding: 1rem 1.1rem; }
+    #lightboxImg {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 6px;
+      display: block;
+    }
+    #lightboxMeta {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--ink-soft);
+      margin-top: 0.6rem;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .stage { grid-template-columns: 1fr; }
+      .desk {
+        position: fixed;
+        inset: auto 0 0 0;
+        height: 62vh;
+        z-index: 40;
+        border-top: 2px solid var(--ink);
+        transform: translateY(100%);
+        transition: transform 0.22s ease;
+        box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.25);
+      }
+      .desk.open { transform: translateY(0); }
+      .welcome-steps { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="drop-overlay" id="dropOverlay">
+    <div>
+      <h2>Drop PDF to Index Chapter</h2>
+      <p>Extracts clean text, generates embeddings, and captures real textbook diagrams automatically.</p>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- Top Editorial Masthead -->
+    <header class="masthead">
+      <div class="mast-left">
+        <div class="wordmark">
+          <span class="wm-main">Chapter Desk</span>
+          <span class="wm-tag">RAG Tutor</span>
+        </div>
+        <div class="divider-v" aria-hidden="true"></div>
+        <div class="chapter-select-wrap">
+          <label for="topicSelect">Chapter</label>
+          <select id="topicSelect" aria-label="Switch chapter">
+            <option value="">None loaded</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mast-right">
+        <span id="health" class="status-stamp" role="status">
+          <span class="status-dot"></span>
+          <span id="healthText">Checking...</span>
+        </span>
+        <input type="file" id="f" accept="application/pdf" style="display:none;">
+        <button class="btn ink" id="uploadBtn" type="button">+ Upload PDF</button>
+        <button class="btn" id="toggleDesk" type="button" style="display:none;">Evidence</button>
+        <button class="btn" id="themeBtn" type="button" title="Switch Paper / Slate theme">◐ Theme</button>
+        <button class="btn" id="clearBtn" type="button">Reset</button>
+      </div>
+    </header>
+
+    <!-- Split Study Stage -->
+    <div class="stage">
+      <!-- Left: Annotated Q&A Sheet -->
+      <main class="notebook">
+        <div class="upload-banner" id="banner">
+          <span id="st">Drag &amp; drop any chapter PDF anywhere on this window, or click <b>+ Upload PDF</b>.</span>
+          <span class="ub-mono" id="chapterStats"></span>
+        </div>
+
+        <section class="feed" id="feed" aria-live="polite">
+          <div class="feed-inner" id="log">
+            <div class="welcome" id="welcome">
+              <div class="kicker">Open-Book AI Study Companion</div>
+              <h2>Ask your chapter a question.<br>See the proof beside the answer.</h2>
+              <p>Unlike a generic chat app, Chapter Desk pairs every answer with the exact textbook diagram and retrieved source excerpts in the Evidence panel on the right — and refuses questions outside the chapter.</p>
+              <div class="welcome-steps">
+                <div class="w-step">
+                  <span class="num">01 / INGEST</span>
+                  <strong>Drop a PDF</strong>
+                  <span>2-column cleaning, overlapping chunks, and auto-extracted figures.</span>
+                </div>
+                <div class="w-step">
+                  <span class="num">02 / RETRIEVE</span>
+                  <strong>Hybrid Search</strong>
+                  <span>Semantic embeddings + BM25 + exact Activity/Figure matching.</span>
+                </div>
+                <div class="w-step">
+                  <span class="num">03 / VERIFY</span>
+                  <strong>Live Evidence</strong>
+                  <span>Inspect similarity score, source pages, and matched diagram.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="composer-dock">
+          <div class="prompt-pills" id="pills">
+            <button class="pill" type="button" data-q="Explain Activity 11.2" disabled>Activity 11.2</button>
+            <button class="pill" type="button" data-q="What is a stethoscope?" disabled>Stethoscope</button>
+            <button class="pill" type="button" data-q="What are compression and rarefaction?" disabled>Compression &amp; rarefaction</button>
+            <button class="pill" type="button" data-q="Explain curved ceiling of a conference hall" disabled>Curved ceiling</button>
+            <button class="pill" type="button" data-q="Who won the 2011 cricket world cup?" disabled>Test refusal</button>
+          </div>
+          <div class="prompt-box">
+            <textarea id="q" rows="1" placeholder="Upload a chapter PDF to open the study desk..." maxlength="500" disabled></textarea>
+            <button class="btn ink" id="go" type="button" disabled>Ask →</button>
+          </div>
+          <div class="prompt-meta">
+            <span>Enter to ask · Click any past Q&amp;A to inspect its evidence</span>
+            <span id="charCount">0 / 500</span>
+          </div>
+        </footer>
+      </main>
+
+      <!-- Right: Live Evidence Companion Desk -->
+      <aside class="desk" id="desk" aria-label="Evidence and diagrams panel">
+        <div class="desk-tabs" role="tablist">
+          <button class="desk-tab active" type="button" id="tabEvidence" role="tab" aria-selected="true">Active Evidence</button>
+          <button class="desk-tab" type="button" id="tabDiagrams" role="tab" aria-selected="false">Diagrams (<span id="diagCount">0</span>)</button>
+        </div>
+
+        <div class="desk-body" id="paneEvidence">
+          <div class="panel-card">
+            <div class="pc-label">
+              <span>Matched Diagram</span>
+              <span id="evImgScore">—</span>
+            </div>
+            <div id="evImgBox">
+              <div class="no-fig">Ask a question to see the best-matching diagram extracted from your chapter.</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="pc-label">
+              <span>Retrieval Confidence</span>
+              <span id="evTopScore">—</span>
+            </div>
+            <div class="meter">
+              <div class="meter-track"><div class="meter-fill" id="evMeter" style="width:0%"></div></div>
+              <div class="meter-labels">
+                <span>0.00</span>
+                <span id="evGateLabel">Gate threshold</span>
+                <span>1.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="pc-label">
+              <span>Source Excerpts</span>
+              <span id="evSrcCount">0 chunks</span>
+            </div>
+            <div id="evSources">
+              <div style="font-size:0.82rem;color:var(--ink-faint);">Retrieved chapter passages will appear here with page numbers and section titles.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="desk-body" id="paneDiagrams" style="display:none;">
+          <div id="diagGrid" class="diag-grid">
+            <div style="font-size:0.84rem;color:var(--ink-faint);">Select or upload a chapter to browse its diagrams.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <dialog id="lightboxDlg" aria-labelledby="lightboxTitle">
+    <div class="dlg-head">
+      <h3 id="lightboxTitle">Diagram Preview</h3>
+      <button class="btn" type="button" id="closeLightbox">Close</button>
+    </div>
+    <div class="dlg-body">
+      <img id="lightboxImg" src="" alt="">
+      <div id="lightboxMeta"></div>
+    </div>
+  </dialog>
+
+  <script>
+    let topic = null;
+    let history = [];
+    let topicsCache = [];
+    let entryCount = 0;
+    let activeEntryEl = null;
+    let gateThreshold = 0.60;
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+    // Theme
+    const savedTheme = localStorage.getItem('chapter-desk-theme');
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    $('themeBtn').onclick = () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('chapter-desk-theme', next);
+    };
+
+    // Lightbox
+    const lightbox = $('lightboxDlg');
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.close(); });
+    $('closeLightbox').onclick = () => lightbox.close();
+    function openLightbox(url, title, meta = '') {
+      $('lightboxTitle').textContent = title || 'Diagram Preview';
+      $('lightboxImg').src = url;
+      $('lightboxImg').alt = title || '';
+      $('lightboxMeta').textContent = meta;
+      lightbox.showModal();
+    }
+
+    // Companion Desk Tabs
+    function switchTab(name) {
+      const isEv = name === 'evidence';
+      $('tabEvidence').classList.toggle('active', isEv);
+      $('tabDiagrams').classList.toggle('active', !isEv);
+      $('tabEvidence').setAttribute('aria-selected', isEv);
+      $('tabDiagrams').setAttribute('aria-selected', !isEv);
+      $('paneEvidence').style.display = isEv ? 'block' : 'none';
+      $('paneDiagrams').style.display = isEv ? 'none' : 'block';
+    }
+    $('tabEvidence').onclick = () => switchTab('evidence');
+    $('tabDiagrams').onclick = () => switchTab('diagrams');
+
+    // Mobile Evidence Drawer
+    const mq = window.matchMedia('(max-width: 900px)');
+    function syncMobileBtn() { $('toggleDesk').style.display = mq.matches ? 'inline-flex' : 'none'; }
+    mq.addEventListener('change', syncMobileBtn);
+    syncMobileBtn();
+    $('toggleDesk').onclick = () => $('desk').classList.toggle('open');
+
+    function setBanner(html, isErr = false) {
+      $('st').innerHTML = html;
+      $('banner').classList.toggle('err', isErr);
+    }
+
+    function updateEvidence(payload) {
+      const img = payload.image;
+      const debug = payload.debug || {};
+      const sources = payload.sources || [];
+
+      // Diagram card
+      if (img) {
+        $('evImgScore').textContent = `score ${img.score}`;
+        $('evImgBox').innerHTML = `
+          <div class="fig-frame" id="activeFigFrame">
+            <img src="${esc(img.url)}" alt="${esc(img.title)}">
+          </div>
+          <div class="fig-title">${esc(img.title)}</div>
+        `;
+        $('activeFigFrame').onclick = () => openLightbox(img.url, img.title, `Match score: ${img.score}`);
+      } else {
+        $('evImgScore').textContent = 'none';
+        $('evImgBox').innerHTML = `<div class="no-fig">${debug.grounded === false ? 'Question refused — no diagram attached.' : 'No diagram cleared the similarity threshold for this answer.'}</div>`;
+      }
+
+      // Meter
+      const top = Number(debug.top_score || 0);
+      const pct = Math.max(0, Math.min(100, Math.round(top * 100)));
+      $('evTopScore').textContent = top.toFixed(3);
+      $('evMeter').style.width = `${pct}%`;
+      $('evMeter').classList.toggle('low', top < gateThreshold);
+      $('evGateLabel').textContent = `Gate ${gateThreshold.toFixed(2)}`;
+
+      // Sources
+      $('evSrcCount').textContent = `${sources.length} chunk${sources.length === 1 ? '' : 's'}`;
+      if (!sources.length) {
+        $('evSources').innerHTML = `<div style="font-size:0.82rem;color:var(--ink-faint);">No source chunks cleared the retrieval threshold.</div>`;
+      } else {
+        $('evSources').innerHTML = sources.map(s => `
+          <div class="chunk-card">
+            <div class="chunk-head">
+              <span>${esc(s.chunk)} · p. ${esc((s.pages || []).join(', '))}</span>
+              <span>${esc(s.score)}</span>
+            </div>
+            <div class="chunk-sec">${esc(s.section || '')}</div>
+            <div class="chunk-text">${esc(s.preview || '')}</div>
+          </div>
+        `).join('');
+      }
+      switchTab('evidence');
+    }
+
+    async function loadDiagrams(topicId) {
+      try {
+        const r = await fetch(`/images/${encodeURIComponent(topicId)}`);
+        const items = await r.json();
+        if (!r.ok) return;
+        $('diagCount').textContent = items.length;
+        if (!items.length) {
+          $('diagGrid').innerHTML = `<div style="font-size:0.82rem;color:var(--ink-faint);">No figures detected in this PDF.</div>`;
+          return;
+        }
+        $('diagGrid').innerHTML = items.map(it => `
+          <div class="diag-tile" data-url="${esc(it.url)}" data-title="${esc(it.title)}" data-meta="${esc(it.description || '')}">
+            <img src="${esc(it.url)}" alt="${esc(it.title)}" loading="lazy">
+            <div class="dt-cap">${esc(it.title)}</div>
+          </div>
+        `).join('');
+        $('diagGrid').querySelectorAll('.diag-tile').forEach(tile => {
+          tile.onclick = () => openLightbox(tile.dataset.url, tile.dataset.title, tile.dataset.meta);
+        });
+      } catch {
+        // ignore
+      }
+    }
+
+    function setReady(t) {
+      topic = t.topicId;
+      $('topicSelect').value = t.topicId;
+      $('chapterStats').textContent = `${t.pages}p · ${t.chunks} chunks`;
+      $('q').disabled = false;
+      $('q').placeholder = `Ask a question about ${t.filename}...`;
+      $('go').disabled = false;
+      document.querySelectorAll('#pills .pill').forEach(p => p.disabled = false);
+      setBanner(`Active chapter: <b>${esc(t.filename)}</b> — ready for grounded questions.`);
+      loadDiagrams(t.topicId);
+    }
+
+    async function loadHealth() {
+      const el = $('health');
+      const tx = $('healthText');
+      try {
+        const r = await fetch('/health');
+        const j = await r.json();
+        if (typeof j.min_sim === 'number') gateThreshold = j.min_sim;
+        if (j.mode === 'fake_models') {
+          tx.textContent = 'Dry-run';
+          el.className = 'status-stamp warn';
+        } else if (j.status === 'ok') {
+          tx.textContent = j.chat_model;
+          el.className = 'status-stamp ok';
+        } else {
+          tx.textContent = j.ollama_reachable ? 'Model missing' : 'Ollama offline';
+          el.className = 'status-stamp warn';
+        }
+      } catch {
+        tx.textContent = 'Offline';
+        el.className = 'status-stamp warn';
+      }
+    }
+
+    async function loadTopics(selectId = null) {
+      try {
+        const r = await fetch('/topics');
+        topicsCache = await r.json();
+        const sel = $('topicSelect');
+        if (!topicsCache.length) {
+          sel.innerHTML = '<option value="">None loaded</option>';
+          return;
+        }
+        sel.innerHTML = topicsCache.map(t =>
+          `<option value="${esc(t.topicId)}">${esc(t.filename)} (${t.chunks})</option>`
+        ).join('');
+        const target = selectId
+          ? topicsCache.find(t => t.topicId === selectId)
+          : (!topic ? topicsCache[0] : topicsCache.find(t => t.topicId === topic));
+        if (target) setReady(target);
+      } catch {
+        // ignore
+      }
+    }
+
+    $('topicSelect').onchange = () => {
+      const picked = topicsCache.find(t => t.topicId === $('topicSelect').value);
+      if (picked) { history = []; setReady(picked); }
+    };
+
+    // Upload (button + full-window drag & drop)
+    $('uploadBtn').onclick = () => $('f').click();
+    $('f').onchange = e => uploadFile(e.target.files[0]);
+
+    let dragDepth = 0;
+    window.addEventListener('dragenter', e => {
+      if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+        dragDepth++;
+        $('dropOverlay').classList.add('show');
+      }
+    });
+    window.addEventListener('dragleave', () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (!dragDepth) $('dropOverlay').classList.remove('show');
+    });
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', e => {
+      e.preventDefault();
+      dragDepth = 0;
+      $('dropOverlay').classList.remove('show');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) uploadFile(file);
+    });
+
+    async function uploadFile(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.pdf')) {
+        setBanner('Only <b>.pdf</b> files are supported.', true);
+        return;
+      }
+      setBanner(`Indexing <b>${esc(file.name)}</b> — extracting text, figures &amp; embeddings...`);
+      $('uploadBtn').disabled = true;
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const r = await fetch('/upload', { method: 'POST', body: fd });
+        const j = await r.json();
+        if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : `HTTP ${r.status}`);
+        history = [];
+        await loadTopics(j.topicId);
+        const imgNote = j.images ? `, ${j.images} diagrams` : '';
+        const reuseNote = j.deduped ? ' (reused cached index)' : '';
+        setBanner(`Indexed <b>${esc(j.filename)}</b> — ${j.pages} pages, ${j.chunks} chunks${imgNote}${reuseNote}`);
+      } catch (e) {
+        setBanner(`Upload failed: ${esc(e.message)}`, true);
+      } finally {
+        $('uploadBtn').disabled = false;
+        $('f').value = '';
+      }
+    }
+
+    $('clearBtn').onclick = () => {
+      history = [];
+      entryCount = 0;
+      activeEntryEl = null;
+      $('log').innerHTML = `
+        <div class="welcome" id="welcome">
+          <div class="kicker">Notebook Cleared</div>
+          <h2>Ready for your next question.</h2>
+          <p>Your active chapter and extracted diagrams are still loaded in the right-hand Evidence panel.</p>
+        </div>
+      `;
+    };
+
+    function selectEntry(el, payload) {
+      if (activeEntryEl) activeEntryEl.classList.remove('selected');
+      el.classList.add('selected');
+      activeEntryEl = el;
+      updateEvidence(payload);
+    }
+
+    async function ask(overrideQ = null) {
+      const q = (overrideQ !== null ? overrideQ : $('q').value).trim();
+      if (!q || !topic) return;
+      if (overrideQ === null) {
+        $('q').value = '';
+        autoResize();
+        $('charCount').textContent = '0 / 500';
+      }
+      const welcome = $('welcome');
+      if (welcome) welcome.remove();
+
+      entryCount++;
+      const label = `Q.${String(entryCount).padStart(2, '0')}`;
+      const entry = document.createElement('article');
+      entry.className = 'entry';
+      entry.innerHTML = `
+        <div class="entry-top">
+          <span class="q-index">${label}</span>
+          <span class="verdict pending">Searching…</span>
+        </div>
+        <h3 class="q-heading">${esc(q)}</h3>
+        <div class="a-body"><span class="thinking-line"><span class="pulse-bar"></span>Checking chapter excerpts &amp; diagrams</span></div>
+      `;
+      $('log').appendChild(entry);
+      $('feed').scrollTop = $('feed').scrollHeight;
+      $('go').disabled = true;
+
+      try {
+        const r = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topicId: topic, question: q, history: history.slice(-4) })
+        });
+        const j = await r.json();
+        if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Request failed');
+
+        const grounded = j.debug && j.debug.grounded !== false;
+        const verdictEl = entry.querySelector('.verdict');
+        verdictEl.textContent = grounded ? 'Grounded ✓' : 'Refused ⊘';
+        verdictEl.className = `verdict ${grounded ? 'grounded' : 'refused'}`;
+
+        const bodyEl = entry.querySelector('.a-body');
+        bodyEl.textContent = j.answer;
+        if (!grounded) bodyEl.classList.add('refused-body');
+
+        const citeChips = (j.sources || []).map(s =>
+          `<span class="cite-chip">${esc(s.chunk)} · p.${esc((s.pages || []).join(','))}</span>`
+        ).join('');
+        const imgTag = j.image ? `<span class="cite-chip" style="color:var(--accent);border-color:var(--accent-line);">Diagram: ${esc(j.image.title.slice(0, 28))}</span>` : '';
+
+        const foot = document.createElement('div');
+        foot.className = 'entry-foot';
+        foot.innerHTML = `<div class="cite-chips">${citeChips}${imgTag}</div><button class="copy-link" type="button">Copy answer</button>`;
+        entry.appendChild(foot);
+
+        const copyBtn = foot.querySelector('.copy-link');
+        copyBtn.onclick = async e => {
+          e.stopPropagation();
+          try {
+            await navigator.clipboard.writeText(j.answer);
+            copyBtn.textContent = 'Copied';
+            setTimeout(() => { copyBtn.textContent = 'Copy answer'; }, 1300);
+          } catch {}
+        };
+
+        entry.onclick = () => selectEntry(entry, j);
+        selectEntry(entry, j);
+
+        history.push({ role: 'user', content: q });
+        history.push({ role: 'assistant', content: j.answer.slice(0, 600) });
+      } catch (e) {
+        const verdictEl = entry.querySelector('.verdict');
+        verdictEl.textContent = 'Error';
+        verdictEl.className = 'verdict refused';
+        const bodyEl = entry.querySelector('.a-body');
+        bodyEl.className = 'a-body err-body';
+        bodyEl.textContent = `Error: ${e.message}`;
+      }
+
+      $('go').disabled = false;
+      $('q').focus();
+      $('feed').scrollTop = $('feed').scrollHeight;
+    }
+
+    function autoResize() {
+      const el = $('q');
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+    }
+    $('q').addEventListener('input', () => {
+      autoResize();
+      $('charCount').textContent = `${$('q').value.length} / 500`;
+    });
+    $('q').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); }
+    });
+    $('go').onclick = () => ask();
+    document.querySelectorAll('#pills .pill').forEach(p => {
+      p.onclick = () => ask(p.dataset.q);
+    });
+
+    loadHealth();
+    loadTopics();
+  </script>
+</body>
+</html>

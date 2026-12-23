@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.DS_Store
+# Ignore per-topic generated vectors/chunks while keeping data/images.json tracked
+data/*/
+# Keep local sample textbook PDF out of git history (users supply their own PDF)
+Sound.pdf
