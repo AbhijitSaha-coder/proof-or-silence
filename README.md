@@ -1,5 +1,7 @@
 # Proof or Silence — RAG AI Tutor with Automatic Image Retrieval
 
+**Demo Video:** [Watch the demo on Google Drive](https://drive.google.com/file/d/11sVlIxCnw3A_Nz-7JW1rHfgsG2GnYHHR/view?usp=sharing)
+
 A local, free-to-run AI Tutor built with **Python, FastAPI, PyMuPDF, NumPy, and Ollama**. Upload a chapter PDF, ask questions in a web chat interface, and receive grounded explanations backed by retrieved text chunks **plus at most one matching diagram inline**.
 
 No paid APIs required — everything runs offline on your machine.
